@@ -1,85 +1,409 @@
 <!DOCTYPE html>
 <html lang="it">
+
 <head>
   <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-      <meta name="theme-color" content="#202820">
-        <title>MCNotes</title>
-          <link rel="stylesheet" href="style.css">
-          </head>
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0">
 
-          <body>
-          <div class="app">
+  <meta name="theme-color" content="#202820">
 
-            <header class="topbar">
-                <div class="logo">
-                      <span class="logo-icon">📖</span>
-                            <div>
-                                    <h1>MCNotes</h1>
-                                            <p>Il tuo mondo di conoscenza</p>
-                                                  </div>
-                                                      </div>
-                                                          <button class="settings">⚙️</button>
-                                                            </header>
+  <title>MCNotes</title>
 
-                                                              <main id="homeScreen">
-                                                                  <section class="welcome">
-                                                                        <p class="small-title">BENVENUTO NEL TUO MONDO</p>
-                                                                              <h2>Cosa vuoi studiare oggi?</h2>
-                                                                                    <p>I tuoi appunti, sempre a portata di mano.</p>
-                                                                                        </section>
+  <link rel="stylesheet" href="style.css">
+</head>
 
-                                                                                            <section class="search">
-                                                                                                  🔍
-                                                                                                        <input type="search" placeholder="Cerca nei tuoi appunti...">
-                                                                                                            </section>
+<body>
 
-                                                                                                                <section class="section">
-                                                                                                                      <div class="section-heading">
-                                                                                                                              <h2>📚 I miei quaderni</h2>
-                                                                                                                                      <button id="addNotebook">＋ Nuovo</button>
-                                                                                                                                            </div>
-                                                                                                                                                  <div class="notebook-grid" id="notebookGrid"></div>
-                                                                                                                                                      </section>
-                                                                                                                                                        </main>
+<div class="app">
 
-                                                                                                                                                          <main id="editorScreen" hidden>
-                                                                                                                                                              <div class="editor-heading">
-                                                                                                                                                                    <button id="backButton">⬅ Indietro</button>
-                                                                                                                                                                          <h2 id="editorTitle">Il mio quaderno</h2>
-                                                                                                                                                                              </div>
+  <!-- INTESTAZIONE -->
 
-                                                                                                                                                                                  <div class="book">
-                                                                                                                                                                                        <div class="book-page">
-                                                                                                                                                                                                <input id="pageTitle" placeholder="Titolo della pagina...">
+  <header class="topbar">
 
-                                                                                                                                                                                                        <textarea id="pageContent"
-                                                                                                                                                                                                                  placeholder="Comincia a scrivere i tuoi appunti..."></textarea>
+    <div class="logo">
+      <span class="logo-icon">📖</span>
 
-                                                                                                                                                                                                                          <div class="page-number">
-                                                                                                                                                                                                                                    Pagina <span id="pageNumber">1</span>
-                                                                                                                                                                                                                                            </div>
-                                                                                                                                                                                                                                                  </div>
-                                                                                                                                                                                                                                                      </div>
+      <div>
+        <h1>MCNotes</h1>
+        <p>Il tuo mondo di conoscenza</p>
+      </div>
+    </div>
 
-                                                                                                                                                                                                                                                          <div class="page-controls">
-                                                                                                                                                                                                                                                                <button id="previousPage">◀ Precedente</button>
-                                                                                                                                                                                                                                                                      <button id="newPage">＋ Nuova pagina</button>
-                                                                                                                                                                                                                                                                            <button id="nextPage">Successiva ▶</button>
-                                                                                                                                                                                                                                                                                </div>
+    <button class="settings">⚙️</button>
 
-                                                                                                                                                                                                                                                                                    <p id="saveStatus">Salvataggio automatico attivo</p>
-                                                                                                                                                                                                                                                                                      </main>
+  </header>
 
-                                                                                                                                                                                                                                                                                        <nav class="bottom-nav">
-                                                                                                                                                                                                                                                                                            <button class="active">🏠<span>Casa</span></button>
-                                                                                                                                                                                                                                                                                                <button>📚<span>Quaderni</span></button>
-                                                                                                                                                                                                                                                                                                    <button>📖<span>Biblioteca</span></button>
-                                                                                                                                                                                                                                                                                                        <button>👤<span>Profilo</span></button>
-                                                                                                                                                                                                                                                                                                          </nav>
 
-                                                                                                                                                                                                                                                                                                          </div>
+  <!-- SCHERMATA PRINCIPALE -->
 
-                                                                                                                                                                                                                                                                                                          <script src="script.js"></script>
-                                                                                                                                                                                                                                                                                                          </body>
-                                                                                                                                                                                                                                                                                                          </html>
+  <main id="homeScreen">
+
+    <section class="welcome">
+
+      <p class="small-title">
+        BENVENUTO NEL TUO MONDO
+      </p>
+
+      <h2>Cosa vuoi studiare oggi?</h2>
+
+      <p>
+        I tuoi appunti, sempre a portata di mano.
+      </p>
+
+    </section>
+
+
+    <!-- RICERCA -->
+
+    <section class="search">
+
+      🔍
+
+      <input
+        type="search"
+        placeholder="Cerca nei tuoi appunti..."
+      >
+
+    </section>
+
+
+    <!-- QUADERNI -->
+
+    <section class="section">
+
+      <div class="section-heading">
+
+        <h2>📚 I miei quaderni</h2>
+
+        <button id="addNotebook">
+          ＋ Nuovo
+        </button>
+
+      </div>
+
+      <div
+        class="notebook-grid"
+        id="notebookGrid">
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- EDITOR -->
+
+  <main id="editorScreen" hidden>
+
+    <!-- INTESTAZIONE EDITOR -->
+
+    <div class="editor-heading">
+
+      <button id="backButton">
+        ⬅ Indietro
+      </button>
+
+      <h2 id="editorTitle">
+        Il mio quaderno
+      </h2>
+
+    </div>
+
+
+    <!-- BARRA DEGLI STRUMENTI -->
+
+    <section class="toolbar">
+
+      <div class="toolbar-tabs">
+
+        <button
+          class="tool-tab active"
+          data-tab="writing">
+          ✍️ Scrittura
+        </button>
+
+        <button
+          class="tool-tab"
+          data-tab="drawing">
+          🖍️ Disegno
+        </button>
+
+        <button
+          class="tool-tab"
+          data-tab="format">
+          📐 Formato
+        </button>
+
+        <button
+          class="tool-tab"
+          data-tab="insert">
+          📎 Inserisci
+        </button>
+
+        <button
+          class="tool-tab"
+          data-tab="tools">
+          🧮 Strumenti
+        </button>
+
+        <button
+          class="tool-tab"
+          data-tab="ai">
+          🤖 IA
+        </button>
+
+      </div>
+
+
+      <!-- SCRITTURA -->
+
+      <div
+        class="toolbar-content tool-panel active"
+        id="writing">
+
+        <button disabled title="In sviluppo">
+          𝐁
+        </button>
+
+        <button disabled title="In sviluppo">
+          𝐼
+        </button>
+
+        <button disabled title="In sviluppo">
+          U̲
+        </button>
+
+        <button disabled title="In sviluppo">
+          🎨 Colore
+        </button>
+
+        <button disabled title="In sviluppo">
+          🖍️ Evidenziatore
+        </button>
+
+      </div>
+
+
+      <!-- DISEGNO -->
+
+      <div
+        class="toolbar-content tool-panel"
+        id="drawing">
+
+        <button disabled title="In sviluppo">
+          ✏️ Penna
+        </button>
+
+        <button disabled title="In sviluppo">
+          🖌️ Matita
+        </button>
+
+        <button disabled title="In sviluppo">
+          🧽 Gomma
+        </button>
+
+        <button disabled title="In sviluppo">
+          🖐️ Selezione
+        </button>
+
+      </div>
+
+
+      <!-- FORMATO -->
+
+      <div
+        class="toolbar-content tool-panel"
+        id="format">
+
+        <button disabled title="In sviluppo">
+          Titolo
+        </button>
+
+        <button disabled title="In sviluppo">
+          ☷ Elenco
+        </button>
+
+        <button disabled title="In sviluppo">
+          ▦ Tabella
+        </button>
+
+        <button disabled title="In sviluppo">
+          ↔ Allineamento
+        </button>
+
+      </div>
+
+
+      <!-- INSERIMENTO -->
+
+      <div
+        class="toolbar-content tool-panel"
+        id="insert">
+
+        <button disabled title="In sviluppo">
+          🖼️ Immagine
+        </button>
+
+        <button disabled title="In sviluppo">
+          📎 File
+        </button>
+
+        <button disabled title="In sviluppo">
+          🔗 Link
+        </button>
+
+        <button disabled title="In sviluppo">
+          ∑ Formula
+        </button>
+
+      </div>
+
+
+      <!-- STRUMENTI -->
+
+      <div
+        class="toolbar-content tool-panel"
+        id="tools">
+
+        <button disabled title="In sviluppo">
+          🧮 Calcolatrice
+        </button>
+
+        <button disabled title="In sviluppo">
+          ⏱️ Timer
+        </button>
+
+        <button disabled title="In sviluppo">
+          📅 Calendario
+        </button>
+
+        <button disabled title="In sviluppo">
+          🔄 Convertitore
+        </button>
+
+      </div>
+
+
+      <!-- INTELLIGENZA ARTIFICIALE -->
+
+      <div
+        class="toolbar-content tool-panel"
+        id="ai">
+
+        <button disabled title="In sviluppo">
+          📝 Riassunto
+        </button>
+
+        <button disabled title="In sviluppo">
+          💡 Spiegazione
+        </button>
+
+        <button disabled title="In sviluppo">
+          ❓ Quiz
+        </button>
+
+        <button disabled title="In sviluppo">
+          🧠 Mappa concettuale
+        </button>
+
+        <button disabled title="In sviluppo">
+          ✨ Correzione
+        </button>
+
+      </div>
+
+    </section>
+
+
+    <!-- LIBRO -->
+
+    <section class="book">
+
+      <div class="book-page">
+
+        <input
+          id="pageTitle"
+          placeholder="Titolo della pagina..."
+        >
+
+        <textarea
+          id="pageContent"
+          placeholder="Comincia a scrivere i tuoi appunti..."
+        ></textarea>
+
+        <div class="page-number">
+
+          Pagina
+          <span id="pageNumber">1</span>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- NAVIGAZIONE PAGINE -->
+
+    <div class="page-controls">
+
+      <button id="previousPage">
+        ◀ Precedente
+      </button>
+
+      <button id="newPage">
+        ＋ Nuova pagina
+      </button>
+
+      <button id="nextPage">
+        Successiva ▶
+      </button>
+
+    </div>
+
+
+    <!-- STATO SALVATAGGIO -->
+
+    <p id="saveStatus">
+      Salvataggio automatico attivo
+    </p>
+
+  </main>
+
+
+  <!-- NAVIGAZIONE PRINCIPALE -->
+
+  <nav class="bottom-nav">
+
+    <button class="active">
+      🏠
+      <span>Casa</span>
+    </button>
+
+    <button>
+      📚
+      <span>Quaderni</span>
+    </button>
+
+    <button>
+      📖
+      <span>Biblioteca</span>
+    </button>
+
+    <button>
+      👤
+      <span>Profilo</span>
+    </button>
+
+  </nav>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+
+<script src="script.js"></script>
+
+</body>
+</html>
