@@ -1,66 +1,196 @@
+/* =====================================
+   MCNOTES - GESTIONE QUADERNI
+===================================== */
 
-/* =================================
-   MCNOTES - FUNZIONI PRINCIPALI
-   ================================= */
+const grid = document.getElementById("notebookGrid");
+const addButton = document.getElementById("addNotebook");
+const searchInput = document.querySelector(".search input");
 
-   const notebookGrid = document.getElementById("notebookGrid");
-   const addNotebookButton = document.getElementById("addNotebook");
-   const searchInput = document.querySelector(".search input");
+let notebooks = JSON.parse(
+  localStorage.getItem("mcnotes_notebooks") || "null"
+) || [
+  { id: 1, name: "Matematica", notes: [] },
+  { id: 2, name: "Scienze", notes: [] },
+  { id: 3, name: "Storia", notes: [] },
+  { id: 4, name: "Italiano", notes: [] }
+];
 
-   // Colori disponibili per i nuovi quaderni
-   const notebookColors = [
-     "green",
-       "blue",
-         "red",
-           "purple"
-           ];
+let currentNotebook = null;
 
-           // Aggiunge un nuovo quaderno
-           function addNotebook() {
-             const name = prompt("Come vuoi chiamare il nuovo quaderno?");
+const colors = ["green", "blue", "red", "purple"];
 
-               if (!name || !name.trim()) return;
+function saveData() {
+  localStorage.setItem(
+    "mcnotes_notebooks",
+    JSON.stringify(notebooks)
+  );
+}
 
-                 const notebook = document.createElement("article");
+function renderNotebooks(filter = "") {
+  grid.innerHTML = "";
 
-                   const color =
-                       notebookColors[
-                             notebookGrid.children.length % notebookColors.length
-                                 ];
+  notebooks
+    .filter(book => book.name.toLowerCase().includes(filter))
+    .forEach((book, index) => {
+      const card = document.createElement("article");
 
-                                   notebook.className = `notebook ${color}`;
+      card.className = `notebook ${colors[index % colors.length]}`;
 
-                                     notebook.innerHTML = `
-                                         <span class="book-icon">📗</span>
-                                             <h3></h3>
-                                                 <p>0 appunti</p>
-                                                   `;
+      const icon = document.createElement("span");
+      icon.className = "book-icon";
+      icon.textContent = "📗";
 
-                                                     notebook.querySelector("h3").textContent = name.trim();
+      const title = document.createElement("h3");
+      title.textContent = book.name;
 
-                                                       notebookGrid.appendChild(notebook);
-                                                       }
+      const count = document.createElement("p");
+      count.textContent = `${book.notes.length} appunti`;
 
-                                                       // Cerca un quaderno
-                                                       function searchNotebooks() {
-                                                         const search = searchInput.value.toLowerCase().trim();
+      card.append(icon, title, count);
 
-                                                           const notebooks = notebookGrid.querySelectorAll(".notebook");
+      card.addEventListener("click", () => {
+        openNotebook(book.id);
+      });
 
-                                                             notebooks.forEach(notebook => {
-                                                                 const name = notebook.querySelector("h3")
-                                                                       .textContent.toLowerCase();
+      grid.appendChild(card);
+    });
+}
 
-                                                                           notebook.style.display = name.includes(search)
-                                                                                 ? ""
-                                                                                       : "none";
-                                                                                         });
-                                                                                         }
+function createNotebook() {
+  const name = prompt("Come vuoi chiamare il quaderno?");
 
-                                                                                         // Eventi
-                                                                                         addNotebookButton.addEventListener("click", addNotebook);
-                                                                                         searchInput.addEventListener("input", searchNotebooks);
+  if (!name || !name.trim()) return;
 
-                                                                                         // Messaggio iniziale
-                                                                                         console.log("MCNotes è stata avviata correttamente!");
-                                                                                         
+  notebooks.push({
+    id: Date.now(),
+    name: name.trim(),
+    notes: []
+  });
+
+  saveData();
+  renderNotebooks(searchInput.value.toLowerCase());
+}
+
+function openNotebook(id) {
+  currentNotebook = notebooks.find(book => book.id === id);
+
+  if (!currentNotebook) return;
+
+  const action = prompt(
+    `QUADERNO: ${currentNotebook.name}\n\n` +
+    "1 - Visualizza appunti\n" +
+    "2 - Crea nuovo appunto\n" +
+    "3 - Rinomina quaderno\n" +
+    "4 - Elimina quaderno\n\n" +
+    "Inserisci il numero:"
+  );
+
+  switch (action) {
+    case "1":
+      showNotes();
+      break;
+
+    case "2":
+      createNote();
+      break;
+
+    case "3":
+      renameNotebook();
+      break;
+
+    case "4":
+      deleteNotebook();
+      break;
+  }
+}
+
+function createNote() {
+  const title = prompt("Titolo dell'appunto:");
+
+  if (!title || !title.trim()) return;
+
+  const content = prompt("Scrivi il contenuto dell'appunto:");
+
+  if (content === null) return;
+
+  currentNotebook.notes.push({
+    id: Date.now(),
+    title: title.trim(),
+    content: content
+  });
+
+  saveData();
+  renderNotebooks(searchInput.value.toLowerCase());
+
+  alert("Appunto salvato!");
+}
+
+function showNotes() {
+  if (currentNotebook.notes.length === 0) {
+    alert("Questo quaderno è ancora vuoto!");
+    return;
+  }
+
+  const titles = currentNotebook.notes
+    .map((note, index) => `${index + 1} - ${note.title}`)
+    .join("\n");
+
+  const choice = prompt(
+    "APPUNTI:\n\n" + titles +
+    "\n\nInserisci il numero dell'appunto da aprire:"
+  );
+
+  const index = Number(choice) - 1;
+  const note = currentNotebook.notes[index];
+
+  if (!note) return;
+
+  const updated = prompt(
+    note.title + "\n\nModifica il contenuto:",
+    note.content
+  );
+
+  if (updated !== null) {
+    note.content = updated;
+    saveData();
+    alert("Appunto aggiornato!");
+  }
+}
+
+function renameNotebook() {
+  const name = prompt(
+    "Nuovo nome:",
+    currentNotebook.name
+  );
+
+  if (!name || !name.trim()) return;
+
+  currentNotebook.name = name.trim();
+
+  saveData();
+  renderNotebooks(searchInput.value.toLowerCase());
+}
+
+function deleteNotebook() {
+  if (!confirm(
+    `Vuoi eliminare il quaderno "${currentNotebook.name}" e tutti i suoi appunti?`
+  )) return;
+
+  notebooks = notebooks.filter(
+    book => book.id !== currentNotebook.id
+  );
+
+  saveData();
+  renderNotebooks(searchInput.value.toLowerCase());
+}
+
+addButton.addEventListener("click", createNotebook);
+
+searchInput.addEventListener("input", () => {
+  renderNotebooks(searchInput.value.toLowerCase());
+});
+
+saveData();
+renderNotebooks();
+
+console.log("MCNotes avviata!");
