@@ -739,3 +739,9 @@ button:disabled {
   }
 
 }
+/* FONT MINECRAFT SU TUTTA L'INTERFACCIA */
+html,
+body,
+body * {
+    font-family: "GeoFont", monospace !important;
+}
