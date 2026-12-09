@@ -1,335 +1,365 @@
-/* =====================================
-   MCNOTES - SISTEMA PRINCIPALE
-   ===================================== */
+/* MCNOTES - SISTEMA PRINCIPALE */
+const grid = document.getElementById("notebookGrid");
+const addButton = document.getElementById("addNotebook");
+const searchInput = document.querySelector(".search input");
+const homeScreen = document.getElementById("homeScreen");
+const editorScreen = document.getElementById("editorScreen");
+const editorTitle = document.getElementById("editorTitle");
+const pageTitle = document.getElementById("pageTitle");
+const pageContent = document.getElementById("pageContent");
+const pageNumber = document.getElementById("pageNumber");
+const saveStatus = document.getElementById("saveStatus");
+const backButton = document.getElementById("backButton");
+const previousButton = document.getElementById("previousPage");
+const nextButton = document.getElementById("nextPage");
+const newPageButton = document.getElementById("newPage");
+
+const STORAGE_KEY = "mcnotes_notebooks";
+const colors = ["green", "blue", "red", "purple"];
+const STARTER_NOTEBOOK_NAMES = ["Matematica", "Scienze", "Storia", "Italiano"];
+
+let notebooks = loadNotebooks();
+let currentNotebook = null;
+let currentPage = 0;
+let saveTimer = null;
+
+/* CARICAMENTO DATI */
+
+function loadNotebooks() {
+    let data = [];
+
+    try {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        data = stored ? JSON.parse(stored) : [];
+    } catch (error) {
+        console.error("Errore lettura quaderni:", error);
+    }
+
+    if (!Array.isArray(data)) data = [];
+
+    return data.filter(book => book && typeof book === "object").map(book => {
+        let pages = Array.isArray(book.pages) ? book.pages : [];
+
+        if (!Array.isArray(book.pages) && Array.isArray(book.notes)) {
+            pages = book.notes.map(note => ({
+                title: note?.title || "",
+                content: note?.content || ""
+            }));
+        }
+
+        const result = {
+            ...book,
+            id: book.id ?? Date.now() + Math.random(),
+            name: String(book.name || "Quaderno"),
+            pages: pages.map(page => ({
+                title: page?.title || "",
+                content: page?.content || ""
+            }))
+        };
+
+        delete result.notes;
+        return result;
+
+    }).filter(book => {
+        const starter = STARTER_NOTEBOOK_NAMES.includes(book.name);
 
-   const grid = document.getElementById("notebookGrid");
-   const addButton = document.getElementById("addNotebook");
-   const searchInput = document.querySelector(".search input");
+        const hasContent = book.pages.some(page =>
+            page.title.trim() !== "" || page.content.trim() !== ""
+        );
 
-   const homeScreen = document.getElementById("homeScreen");
-   const editorScreen = document.getElementById("editorScreen");
+        return !(starter && !hasContent);
+    });
+}
 
-   const editorTitle = document.getElementById("editorTitle");
-   const pageTitle = document.getElementById("pageTitle");
-   const pageContent = document.getElementById("pageContent");
-   const pageNumber = document.getElementById("pageNumber");
-   const saveStatus = document.getElementById("saveStatus");
+/* SALVATAGGIO */
 
-   const backButton = document.getElementById("backButton");
-   const previousButton = document.getElementById("previousPage");
-   const nextButton = document.getElementById("nextPage");
-   const newPageButton = document.getElementById("newPage");
+function saveData() {
+    localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(notebooks)
+    );
+}
 
-   const STORAGE_KEY = "mcnotes_notebooks";
+/* QUADERNI */
 
-   const colors = ["green", "blue", "red", "purple"];
+function renderNotebooks(filter = "") {
+    if (!grid) return;
 
-   let notebooks = loadNotebooks();
-   let currentNotebook = null;
-   let currentPage = 0;
-   let saveTimer = null;
+    grid.innerHTML = "";
 
+    const query = filter.trim().toLowerCase();
 
-   /* CARICAMENTO DATI */
+    notebooks
+        .filter(book => book.name.toLowerCase().includes(query))
+        .forEach(book => {
 
-   function loadNotebooks() {
-     let data;
+            const index = notebooks.indexOf(book);
 
-       try {
-           data = JSON.parse(localStorage.getItem(STORAGE_KEY));
-             } catch {
-                 data = null;
-                   }
+            const card = document.createElement("article");
+            card.className = `notebook ${colors[index % colors.length]}`;
 
-                     if (!Array.isArray(data)) {
-                         return [
-                               { id: 1, name: "Matematica", pages: [] },
-                                     { id: 2, name: "Scienze", pages: [] },
-                                           { id: 3, name: "Storia", pages: [] },
-                                                 { id: 4, name: "Italiano", pages: [] }
-                                                     ];
-                                                       }
+            const icon = document.createElement("span");
+            icon.className = "book-icon";
+            icon.textContent = "📗";
 
-                                                         return data.map(book => {
-                                                             if (!Array.isArray(book.pages)) {
-                                                                   book.pages = (book.notes || []).map(note => ({
-                                                                           title: note.title || "",
-                                                                                   content: note.content || ""
-                                                                                         }));
-                                                                                             }
+            const title = document.createElement("h3");
+            title.textContent = book.name;
 
-                                                                                                 delete book.notes;
-                                                                                                     return book;
-                                                                                                       });
-                                                                                                       }
+            const count = document.createElement("p");
+            count.textContent = `${book.pages.length} pagine`;
 
+            card.append(icon, title, count);
 
-                                                                                                       /* SALVATAGGIO */
+            card.addEventListener("click", () => {
+                openNotebook(book.id);
+            });
 
-                                                                                                       function saveData() {
-                                                                                                         localStorage.setItem(
-                                                                                                             STORAGE_KEY,
-                                                                                                                 JSON.stringify(notebooks)
-                                                                                                                   );
-                                                                                                                   }
+            grid.appendChild(card);
+        });
+}
 
+/* CREAZIONE QUADERNO */
 
-                                                                                                                   /* QUADERNI */
+function createNotebook() {
+    const name = prompt("Nome del nuovo quaderno:");
 
-                                                                                                                   function renderNotebooks(filter = "") {
-                                                                                                                     grid.innerHTML = "";
+    if (!name || !name.trim()) return;
 
-                                                                                                                       notebooks
-                                                                                                                           .filter(book =>
-                                                                                                                                 book.name.toLowerCase().includes(filter)
-                                                                                                                                     )
-                                                                                                                                         .forEach((book, index) => {
+    const book = {
+        id: Date.now(),
+        name: name.trim(),
+        pages: [
+            {
+                title: "",
+                content: ""
+            }
+        ]
+    };
 
-                                                                                                                                               const card = document.createElement("article");
-                                                                                                                                                     card.className =
-                                                                                                                                                             `notebook ${colors[index % colors.length]}`;
+    notebooks.push(book);
 
-                                                                                                                                                                   const icon = document.createElement("span");
-                                                                                                                                                                         icon.className = "book-icon";
-                                                                                                                                                                               icon.textContent = "📗";
+    saveData();
+    renderNotebooks(searchInput?.value || "");
+    openNotebook(book.id);
+}
 
-                                                                                                                                                                                     const title = document.createElement("h3");
-                                                                                                                                                                                           title.textContent = book.name;
+/* APERTURA QUADERNO */
 
-                                                                                                                                                                                                 const count = document.createElement("p");
-                                                                                                                                                                                                       count.textContent = `${book.pages.length} pagine`;
+function openNotebook(id) {
+    currentNotebook = notebooks.find(book => book.id === id);
 
-                                                                                                                                                                                                             card.append(icon, title, count);
+    if (!currentNotebook) return;
 
-                                                                                                                                                                                                                   card.addEventListener("click", () => {
-                                                                                                                                                                                                                           openNotebook(book.id);
-                                                                                                                                                                                                                                 });
+    if (currentNotebook.pages.length === 0) {
+        currentNotebook.pages.push({
+            title: "",
+            content: ""
+        });
 
-                                                                                                                                                                                                                                       grid.appendChild(card);
-                                                                                                                                                                                                                                           });
-                                                                                                                                                                                                                                           }
+        saveData();
+    }
 
+    currentPage = 0;
 
-                                                                                                                                                                                                                                           /* CREAZIONE QUADERNO */
+    if (homeScreen) homeScreen.hidden = true;
+    if (editorScreen) editorScreen.hidden = false;
 
-                                                                                                                                                                                                                                           function createNotebook() {
-                                                                                                                                                                                                                                             const name = prompt("Nome del nuovo quaderno:");
+    if (editorTitle) {
+        editorTitle.textContent = currentNotebook.name;
+    }
 
-                                                                                                                                                                                                                                               if (!name || !name.trim()) return;
+    renderPage();
+}
 
-                                                                                                                                                                                                                                                 const book = {
-                                                                                                                                                                                                                                                     id: Date.now(),
-                                                                                                                                                                                                                                                         name: name.trim(),
-                                                                                                                                                                                                                                                             pages: [{ title: "", content: "" }]
-                                                                                                                                                                                                                                                               };
+/* VISUALIZZAZIONE PAGINA */
 
-                                                                                                                                                                                                                                                                 notebooks.push(book);
+function renderPage() {
+    if (!currentNotebook) return;
 
-                                                                                                                                                                                                                                                                   saveData();
-                                                                                                                                                                                                                                                                     renderNotebooks();
-                                                                                                                                                                                                                                                                       openNotebook(book.id);
-                                                                                                                                                                                                                                                                       }
+    const page = currentNotebook.pages[currentPage];
 
+    if (!page) return;
 
-                                                                                                                                                                                                                                                                       /* APERTURA QUADERNO */
+    if (pageTitle) pageTitle.value = page.title;
+    if (pageContent) pageContent.value = page.content;
 
-                                                                                                                                                                                                                                                                       function openNotebook(id) {
-                                                                                                                                                                                                                                                                         currentNotebook = notebooks.find(book => book.id === id);
+    if (pageNumber) {
+        pageNumber.textContent = currentPage + 1;
+    }
 
-                                                                                                                                                                                                                                                                           if (!currentNotebook) return;
+    if (previousButton) {
+        previousButton.disabled = currentPage === 0;
+    }
 
-                                                                                                                                                                                                                                                                             if (currentNotebook.pages.length === 0) {
-                                                                                                                                                                                                                                                                                 currentNotebook.pages.push({
-                                                                                                                                                                                                                                                                                       title: "",
-                                                                                                                                                                                                                                                                                             content: ""
-                                                                                                                                                                                                                                                                                                 });
-                                                                                                                                                                                                                                                                                                   }
+    if (nextButton) {
+        nextButton.disabled =
+            currentPage === currentNotebook.pages.length - 1;
+    }
 
-                                                                                                                                                                                                                                                                                                     currentPage = 0;
+    if (saveStatus) {
+        saveStatus.textContent = "Salvataggio automatico attivo";
+    }
+}
 
-                                                                                                                                                                                                                                                                                                       homeScreen.hidden = true;
-                                                                                                                                                                                                                                                                                                         editorScreen.hidden = false;
+/* SALVATAGGIO PAGINA */
 
-                                                                                                                                                                                                                                                                                                           editorTitle.textContent = currentNotebook.name;
+function saveCurrentPage() {
+    if (!currentNotebook) return;
 
-                                                                                                                                                                                                                                                                                                             renderPage();
-                                                                                                                                                                                                                                                                                                             }
+    const page = currentNotebook.pages[currentPage];
 
+    if (!page) return;
 
-                                                                                                                                                                                                                                                                                                             /* VISUALIZZAZIONE PAGINA */
+    page.title = pageTitle?.value || "";
+    page.content = pageContent?.value || "";
 
-                                                                                                                                                                                                                                                                                                             function renderPage() {
-                                                                                                                                                                                                                                                                                                               const page = currentNotebook.pages[currentPage];
+    saveData();
 
-                                                                                                                                                                                                                                                                                                                 pageTitle.value = page.title;
-                                                                                                                                                                                                                                                                                                                   pageContent.value = page.content;
+    renderNotebooks(searchInput?.value || "");
 
-                                                                                                                                                                                                                                                                                                                     pageNumber.textContent = currentPage + 1;
+    if (saveStatus) {
+        saveStatus.textContent = "✓ Modifiche salvate";
+    }
+}
 
-                                                                                                                                                                                                                                                                                                                       previousButton.disabled = currentPage === 0;
+/* SALVATAGGIO AUTOMATICO */
 
-                                                                                                                                                                                                                                                                                                                         nextButton.disabled =
-                                                                                                                                                                                                                                                                                                                             currentPage === currentNotebook.pages.length - 1;
+function scheduleSave() {
+    if (saveStatus) {
+        saveStatus.textContent = "Salvataggio in corso...";
+    }
 
-                                                                                                                                                                                                                                                                                                                               saveStatus.textContent = "Salvataggio automatico attivo";
-                                                                                                                                                                                                                                                                                                                               }
+    clearTimeout(saveTimer);
 
+    saveTimer = setTimeout(saveCurrentPage, 400);
+}
 
-                                                                                                                                                                                                                                                                                                                               /* SALVATAGGIO PAGINA */
+pageTitle?.addEventListener("input", scheduleSave);
+pageContent?.addEventListener("input", scheduleSave);
 
-                                                                                                                                                                                                                                                                                                                               function saveCurrentPage() {
-                                                                                                                                                                                                                                                                                                                                 if (!currentNotebook) return;
+/* NUOVA PAGINA */
 
-                                                                                                                                                                                                                                                                                                                                   const page = currentNotebook.pages[currentPage];
+function createPage() {
+    if (!currentNotebook) return;
 
-                                                                                                                                                                                                                                                                                                                                     page.title = pageTitle.value;
-                                                                                                                                                                                                                                                                                                                                       page.content = pageContent.value;
+    saveCurrentPage();
 
-                                                                                                                                                                                                                                                                                                                                         saveData();
+    currentNotebook.pages.push({
+        title: "",
+        content: ""
+    });
 
-                                                                                                                                                                                                                                                                                                                                           renderNotebooks(searchInput.value.toLowerCase());
+    currentPage = currentNotebook.pages.length - 1;
 
-                                                                                                                                                                                                                                                                                                                                             saveStatus.textContent = "✓ Modifiche salvate";
-                                                                                                                                                                                                                                                                                                                                             }
+    saveData();
+    renderPage();
 
+    pageTitle?.focus();
+}
 
-                                                                                                                                                                                                                                                                                                                                             /* SALVATAGGIO AUTOMATICO */
+/* NAVIGAZIONE PAGINE */
 
-                                                                                                                                                                                                                                                                                                                                             function scheduleSave() {
-                                                                                                                                                                                                                                                                                                                                               saveStatus.textContent = "Salvataggio in corso...";
+function previousPage() {
+    if (!currentNotebook) return;
 
-                                                                                                                                                                                                                                                                                                                                                 clearTimeout(saveTimer);
+    saveCurrentPage();
 
-                                                                                                                                                                                                                                                                                                                                                   saveTimer = setTimeout(() => {
-                                                                                                                                                                                                                                                                                                                                                       saveCurrentPage();
-                                                                                                                                                                                                                                                                                                                                                         }, 400);
-                                                                                                                                                                                                                                                                                                                                                         }
+    if (currentPage > 0) {
+        currentPage--;
+        renderPage();
+    }
+}
 
-                                                                                                                                                                                                                                                                                                                                                         pageTitle.addEventListener("input", scheduleSave);
-                                                                                                                                                                                                                                                                                                                                                         pageContent.addEventListener("input", scheduleSave);
+function nextPage() {
+    if (!currentNotebook) return;
 
+    saveCurrentPage();
 
-                                                                                                                                                                                                                                                                                                                                                         /* NUOVA PAGINA */
+    if (currentPage < currentNotebook.pages.length - 1) {
+        currentPage++;
+        renderPage();
+    }
+}
 
-                                                                                                                                                                                                                                                                                                                                                         function createPage() {
-                                                                                                                                                                                                                                                                                                                                                           saveCurrentPage();
+/* CHIUSURA EDITOR */
 
-                                                                                                                                                                                                                                                                                                                                                             currentNotebook.pages.push({
-                                                                                                                                                                                                                                                                                                                                                                 title: "",
-                                                                                                                                                                                                                                                                                                                                                                     content: ""
-                                                                                                                                                                                                                                                                                                                                                                       });
+function closeEditor() {
+    clearTimeout(saveTimer);
 
-                                                                                                                                                                                                                                                                                                                                                                         currentPage = currentNotebook.pages.length - 1;
+    saveCurrentPage();
 
-                                                                                                                                                                                                                                                                                                                                                                           saveData();
-                                                                                                                                                                                                                                                                                                                                                                             renderPage();
+    currentNotebook = null;
 
-                                                                                                                                                                                                                                                                                                                                                                               pageTitle.focus();
-                                                                                                                                                                                                                                                                                                                                                                               }
+    if (editorScreen) editorScreen.hidden = true;
+    if (homeScreen) homeScreen.hidden = false;
 
+    renderNotebooks(searchInput?.value || "");
+}
 
-                                                                                                                                                                                                                                                                                                                                                                               /* NAVIGAZIONE PAGINE */
+/* RICERCA */
 
-                                                                                                                                                                                                                                                                                                                                                                               function previousPage() {
-                                                                                                                                                                                                                                                                                                                                                                                 saveCurrentPage();
+searchInput?.addEventListener("input", () => {
+    renderNotebooks(searchInput.value);
+});
 
-                                                                                                                                                                                                                                                                                                                                                                                   if (currentPage > 0) {
-                                                                                                                                                                                                                                                                                                                                                                                       currentPage--;
-                                                                                                                                                                                                                                                                                                                                                                                           renderPage();
-                                                                                                                                                                                                                                                                                                                                                                                             }
-                                                                                                                                                                                                                                                                                                                                                                                             }
+/* BARRA DEGLI STRUMENTI */
 
-                                                                                                                                                                                                                                                                                                                                                                                             function nextPage() {
-                                                                                                                                                                                                                                                                                                                                                                                               saveCurrentPage();
+const toolTabs = document.querySelectorAll(".tool-tab");
+const toolPanels = document.querySelectorAll(".tool-panel");
 
-                                                                                                                                                                                                                                                                                                                                                                                                 if (currentPage < currentNotebook.pages.length - 1) {
-                                                                                                                                                                                                                                                                                                                                                                                                     currentPage++;
-                                                                                                                                                                                                                                                                                                                                                                                                         renderPage();
-                                                                                                                                                                                                                                                                                                                                                                                                           }
-                                                                                                                                                                                                                                                                                                                                                                                                           }
+toolTabs.forEach(tab => {
 
+    tab.addEventListener("click", () => {
 
-                                                                                                                                                                                                                                                                                                                                                                                                           /* CHIUSURA EDITOR */
+        const selectedTab = tab.dataset.tab;
 
-                                                                                                                                                                                                                                                                                                                                                                                                           function closeEditor() {
-                                                                                                                                                                                                                                                                                                                                                                                                             clearTimeout(saveTimer);
-                                                                                                                                                                                                                                                                                                                                                                                                               saveCurrentPage();
+        toolTabs.forEach(item => {
+            item.classList.remove("active");
+        });
 
-                                                                                                                                                                                                                                                                                                                                                                                                                 currentNotebook = null;
+        toolPanels.forEach(panel => {
+            panel.classList.remove("active");
+        });
 
-                                                                                                                                                                                                                                                                                                                                                                                                                   editorScreen.hidden = true;
-                                                                                                                                                                                                                                                                                                                                                                                                                     homeScreen.hidden = false;
+        tab.classList.add("active");
 
-                                                                                                                                                                                                                                                                                                                                                                                                                       renderNotebooks(searchInput.value.toLowerCase());
-                                                                                                                                                                                                                                                                                                                                                                                                                       }
+        document.getElementById(selectedTab)?.classList.add("active");
 
+    });
 
-                                                                                                                                                                                                                                                                                                                                                                                                                       /* RICERCA */
+});
 
-                                                                                                                                                                                                                                                                                                                                                                                                                       searchInput.addEventListener("input", () => {
-                                                                                                                                                                                                                                                                                                                                                                                                                         renderNotebooks(searchInput.value.toLowerCase());
-                                                                                                                                                                                                                                                                                                                                                                                                                         });
+/* EVENTI PRINCIPALI */
 
+addButton?.addEventListener("click", createNotebook);
+backButton?.addEventListener("click", closeEditor);
+newPageButton?.addEventListener("click", createPage);
+previousButton?.addEventListener("click", previousPage);
+nextButton?.addEventListener("click", nextPage);
 
-                                                                                                                                                                                                                                                                                                                                                                                                                         /* =====================================
-                                                                                                                                                                                                                                                                                                                                                                                                                            BARRA DEGLI STRUMENTI
-                                                                                                                                                                                                                                                                                                                                                                                                                            ===================================== */
+/* AVVIO */
 
-                                                                                                                                                                                                                                                                                                                                                                                                                            const toolTabs = document.querySelectorAll(".tool-tab");
-                                                                                                                                                                                                                                                                                                                                                                                                                            const toolPanels = document.querySelectorAll(".tool-panel");
+saveData();
+renderNotebooks();
 
-                                                                                                                                                                                                                                                                                                                                                                                                                            toolTabs.forEach(tab => {
+console.log("MCNotes avviata correttamente.");
 
-                                                                                                                                                                                                                                                                                                                                                                                                                              tab.addEventListener("click", () => {
+/* SERVICE WORKER */
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                  const selectedTab = tab.dataset.tab;
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                      toolTabs.forEach(item => {
-                                                                                                                                                                                                                                                                                                                                                                                                                                            item.classList.remove("active");
-                                                                                                                                                                                                                                                                                                                                                                                                                                                });
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                    toolPanels.forEach(panel => {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                          panel.classList.remove("active");
-                                                                                                                                                                                                                                                                                                                                                                                                                                                              });
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                  tab.classList.add("active");
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                      const selectedPanel =
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                            document.getElementById(selectedTab);
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if (selectedPanel) {
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      selectedPanel.classList.add("active");
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          }
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            });
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            });
-
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            /* EVENTI PRINCIPALI */
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            addButton.addEventListener("click", createNotebook);
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            backButton.addEventListener("click", closeEditor);
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            newPageButton.addEventListener("click", createPage);
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            previousButton.addEventListener("click", previousPage);
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            nextButton.addEventListener("click", nextPage);
-
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            /* AVVIO */
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            saveData();
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            renderNotebooks();
-
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            console.log("MCNotes avviata correttamente!");
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            // REGISTRAZIONE SERVICE WORKER MCNOTES
 if ("serviceWorker" in navigator) {
+
     window.addEventListener("load", () => {
+
         navigator.serviceWorker.register("./sw.js")
+
             .then(registration => {
-                console.log("MCNotes: modalità offline attivata!", registration);
+                console.log("Service Worker attivo.", registration);
             })
+
             .catch(error => {
                 console.error("Errore Service Worker:", error);
             });
+
     });
+
 }
