@@ -1,3 +1,14 @@
+@font-face {
+    font-family: "GeoFont";
+    src: url("./fonts/GeoFont-Edge-Regular.otf") format("opentype");
+    font-weight: normal;
+}
+
+@font-face {
+    font-family: "GeoFont";
+    src: url("./fonts/GeoFont-Edge-Bold.otf") format("opentype");
+    font-weight: bold;
+}
 /* =========================================
    MCNOTES - MINECRAFT BOOK & QUILL
    Nuova interfaccia grafica
@@ -26,7 +37,7 @@ body {
     radial-gradient(#34422d 1px, transparent 1px);
   background-size: 12px 12px;
   color: #eee5d0;
-  font-family: "Minecraft", "Minecraftia", monospace;
+  
   image-rendering: pixelated;
 }
 
@@ -412,7 +423,7 @@ button:disabled {
 
   color: #38291c;
   font-size: 11px;
-  font-family: "Minecraft", "Minecraftia", monospace;
+  font-family: "GeoFont", monospace;
 
   z-index: 4;
 }
