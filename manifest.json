@@ -1,0 +1,13 @@
+{
+  "id": "./",
+  "name": "MCNotes - Minecraft Notes",
+  "short_name": "MCNotes",
+  "description": "Il tuo mondo di conoscenza.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#4b301e",
+  "background_color": "#101a12",
+  "lang": "it"
+}
