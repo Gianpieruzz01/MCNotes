@@ -321,3 +321,15 @@
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             renderNotebooks();
 
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             console.log("MCNotes avviata correttamente!");
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            // REGISTRAZIONE SERVICE WORKER MCNOTES
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+            .then(registration => {
+                console.log("MCNotes: modalità offline attivata!", registration);
+            })
+            .catch(error => {
+                console.error("Errore Service Worker:", error);
+            });
+    });
+}
